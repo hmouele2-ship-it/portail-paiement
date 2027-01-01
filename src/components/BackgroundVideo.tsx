@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const defaultVideoUrl = 'https://app.videas.com/share/6o2AP2848X6eqeAHdl1As5Y3FQYvU51xXx_RWCEgzv4';
+const defaultVideoUrl = '/bg.mp4';
 const backgroundVideoUrl = import.meta.env.VITE_BG_VIDEO_URL || defaultVideoUrl;
 
 function BackgroundVideo() {
