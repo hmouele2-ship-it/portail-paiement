@@ -10,6 +10,9 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    allowedHosts: ['.vercel.run', 'sb-2cyejabq0f9s.vercel.run'],
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
