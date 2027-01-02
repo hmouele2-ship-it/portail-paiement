@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Clipboard, Download, Save, X } from 'lucide-react';
 import type { ContentConfig } from '@/lib/contentConfig';
 
@@ -16,34 +16,95 @@ type FieldDefinition = {
   hint?: string;
 };
 
-const fields: FieldDefinition[] = [
-  { key: 'eyebrow', label: 'Sur-titre', placeholder: 'Petit texte en majuscules au-dessus du titre', rows: 1 },
-  { key: 'title', label: 'Titre du groupe', placeholder: 'Le titre affiché en haut de la pancarte' },
-  { key: 'emojis', label: 'Ligne d’emojis', placeholder: 'Emojis sous le titre (vide = masqué)', rows: 1 },
-  { key: 'description', label: 'Sous-titre', placeholder: 'Phrase courte sous les emojis', rows: 3 },
-  { key: 'badge', label: 'Badge compteur', placeholder: 'Texte de la pastille (vide = masqué)', rows: 1 },
+type Section = {
+  title: string;
+  fields: FieldDefinition[];
+};
+
+const MIN_BENEFIT_LINES = 4;
+
+const headerSection: Section = {
+  title: 'En-tête',
+  fields: [
+    { key: 'eyebrow', label: 'Sur-titre', placeholder: 'Petit texte en majuscules', rows: 1 },
+    { key: 'title', label: 'Titre', placeholder: 'Titre de la carte', rows: 1 },
+    { key: 'emojis', label: 'Emojis', placeholder: 'Vide = masqué', rows: 1 },
+    { key: 'description', label: 'Sous-titre', placeholder: 'Phrase courte sous les emojis', rows: 2 },
+    { key: 'badge', label: 'Compteur', placeholder: 'Vide = masqué', rows: 1 },
+  ],
+};
+
+const trailingSections: Section[] = [
   {
-    key: 'benefits',
-    label: 'Liste des avantages',
-    placeholder: 'Une ligne par avantage',
-    rows: 6,
-    hint: 'Retours à la ligne conservés. [[texte]] = magenta, {{texte}} = violet.',
+    title: 'Paliers',
+    fields: [
+      { key: 'normalLabel', label: 'Palier 1 · nom', placeholder: 'Nom du premier palier', rows: 1 },
+      { key: 'normalDetails', label: 'Palier 1 · description', placeholder: 'Ce qui est inclus', rows: 2 },
+      { key: 'priorityLabel', label: 'Palier 2 · nom', placeholder: 'Nom du second palier', rows: 1 },
+      { key: 'priorityDetails', label: 'Palier 2 · description', placeholder: 'Ce qui est inclus', rows: 2 },
+      { key: 'priorityPerk', label: 'Palier 2 · bonus', placeholder: 'Vide = masqué', rows: 1 },
+    ],
   },
-  { key: 'normalLabel', label: 'Libellé du palier normal', placeholder: 'Nom du premier palier' },
-  { key: 'priorityLabel', label: 'Libellé du palier prioritaire', placeholder: 'Nom du second palier' },
-  { key: 'waitingTitle', label: 'Titre pendant l’attente', placeholder: 'Message affiché pendant la vérification' },
-  { key: 'waitingDescription', label: 'Description pendant l’attente', placeholder: 'Consigne envoyée à la personne' },
-  { key: 'confirmationTitle', label: 'Titre après confirmation', placeholder: 'Message de réussite' },
-  { key: 'confirmationDescription', label: 'Description après confirmation', placeholder: 'Texte affiché avant le lien privé' },
-  { key: 'paymentButton', label: 'Bouton de paiement', placeholder: 'Libellé du bouton principal' },
-  { key: 'joinButton', label: 'Bouton de rejoindre', placeholder: 'Libellé du bouton Telegram' },
-  { key: 'cancelButton', label: 'Bouton d’annulation', placeholder: 'Libellé pour fermer l’attente' },
-  { key: 'retryButton', label: 'Bouton de réessai', placeholder: 'Libellé après un échec' },
+  {
+    title: 'Paiement',
+    fields: [
+      { key: 'paymentButton', label: 'Bouton de paiement', placeholder: 'Libellé du bouton principal', rows: 1 },
+      { key: 'waitingTitle', label: 'Titre pendant l’attente', placeholder: 'Message pendant la vérification', rows: 1 },
+      { key: 'waitingDescription', label: 'Description pendant l’attente', placeholder: 'Consigne envoyée à la personne', rows: 3 },
+      { key: 'cancelButton', label: 'Bouton d’annulation', placeholder: 'Libellé pour fermer l’attente', rows: 1 },
+      { key: 'confirmationTitle', label: 'Titre après confirmation', placeholder: 'Message de réussite', rows: 1 },
+      { key: 'confirmationDescription', label: 'Description après confirmation', placeholder: 'Texte avant le lien privé', rows: 3 },
+      { key: 'joinButton', label: 'Bouton de rejoindre', placeholder: 'Libellé du bouton Telegram', rows: 1 },
+      { key: 'retryButton', label: 'Bouton de réessai', placeholder: 'Libellé après un échec', rows: 1 },
+    ],
+  },
 ];
+
+const inputClass =
+  'w-full resize-y rounded-xl border border-white/[0.1] bg-black/20 px-3.5 py-2.5 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-[#d92662]/70';
+
+function splitLines(text: string): string[] {
+  const lines = text.split('\n');
+  while (lines.length < MIN_BENEFIT_LINES) lines.push('');
+  return lines;
+}
+
+function FieldInput({ field, value, onChange }: { field: FieldDefinition; value: string; onChange: ContentEditorProps['onChange'] }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-xs font-semibold text-white/70">{field.label}</span>
+      <textarea
+        value={value}
+        onChange={(event) => onChange(field.key, event.target.value)}
+        placeholder={field.placeholder}
+        rows={field.rows ?? 2}
+        className={inputClass}
+      />
+      {field.hint && <span className="text-[11px] leading-5 text-white/40">{field.hint}</span>}
+    </label>
+  );
+}
+
+function SectionBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-3 border-t border-white/[0.08] pt-5">
+      <legend className="pb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f05b8a]">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
 
 function ContentEditor({ content, onChange, onClose }: ContentEditorProps) {
   const [exportMessage, setExportMessage] = useState('');
   const exportJson = (): string => JSON.stringify(content, null, 2);
+  const benefitLines = splitLines(content.benefits);
+
+  const updateBenefitLine = (index: number, value: string): void => {
+    const next = [...benefitLines];
+    next[index] = value;
+    while (next.length > MIN_BENEFIT_LINES && next[next.length - 1] === '') next.pop();
+    onChange('benefits', next.join('\n').replace(/\n+$/, ''));
+  };
 
   const copyConfig = async (): Promise<void> => {
     if (!navigator.clipboard) {
@@ -84,19 +145,37 @@ function ContentEditor({ content, onChange, onClose }: ContentEditorProps) {
           </button>
         </div>
 
-        <div className="mt-6 space-y-4">
-          {fields.map((field) => (
-            <label key={field.key} className="block">
-              <span className="mb-2 block text-xs font-semibold text-white/70">{field.label}</span>
-              <textarea
-                value={content[field.key]}
-                onChange={(event) => onChange(field.key, event.target.value)}
-                placeholder={field.placeholder}
-                rows={field.rows ?? (field.key.endsWith('Description') ? 3 : 2)}
-                className="w-full resize-y rounded-2xl border border-white/[0.1] bg-black/20 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-[#d92662]/70"
-              />
-              {field.hint && <span className="mt-1.5 block text-[11px] leading-5 text-white/40">{field.hint}</span>}
-            </label>
+        <div className="mt-6 flex flex-col gap-6">
+          <SectionBlock title={headerSection.title}>
+            {headerSection.fields.map((field) => (
+              <FieldInput key={field.key} field={field} value={content[field.key]} onChange={onChange} />
+            ))}
+          </SectionBlock>
+
+          <SectionBlock title="Avantages">
+            <p className="text-[11px] leading-5 text-white/40">
+              {'Texte blanc par défaut. [[texte]] = magenta, {{texte}} = rose. Ligne vide = espacement.'}
+            </p>
+            {benefitLines.map((line, index) => (
+              <label key={index} className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-white/70">{`Ligne ${index + 1}`}</span>
+                <input
+                  type="text"
+                  value={line}
+                  onChange={(event) => updateBenefitLine(index, event.target.value)}
+                  placeholder="Vide = ligne masquée"
+                  className={inputClass}
+                />
+              </label>
+            ))}
+          </SectionBlock>
+
+          {trailingSections.map((section) => (
+            <SectionBlock key={section.title} title={section.title}>
+              {section.fields.map((field) => (
+                <FieldInput key={field.key} field={field} value={content[field.key]} onChange={onChange} />
+              ))}
+            </SectionBlock>
           ))}
         </div>
 

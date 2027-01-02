@@ -6,6 +6,7 @@ import {
   CreditCard,
   Edit3,
   ExternalLink,
+  Gift,
   LoaderCircle,
   LockKeyhole,
   RefreshCw,
@@ -46,7 +47,7 @@ type InitResponse = {
   totalXaf: number;
 };
 
-const normalAmountXaf = readNonNegativeEnv('VITE_PAYMENT_NORMAL_AMOUNT_XAF', 1500);
+const normalAmountXaf = readNonNegativeEnv('VITE_PAYMENT_NORMAL_AMOUNT_XAF', 2000);
 const priorityAmountXaf = readNonNegativeEnv('VITE_PAYMENT_PRIORITY_AMOUNT_XAF', 3000);
 const feeXaf = readNonNegativeEnv('VITE_PAYMENT_FEE_XAF', 0);
 const card3dsEnabled = import.meta.env.VITE_CARD_3DS_ENABLED === 'true';
@@ -241,29 +242,38 @@ function App() {
             <div className="mt-7">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-semibold text-white/85">Choisis ton accès</p>
-                <p className="text-xs text-white/35">XAF</p>
+                <p className="text-xs text-white/35">FCFA</p>
               </div>
-              <div className="space-y-3">
+              <div className="flex flex-col gap-3" role="radiogroup" aria-label="Choisis ton accès">
                 {(['normal', 'priority'] as PaymentTier[]).map((item) => {
                   const selected = tier === item;
                   const amount = tierAmount(item);
+                  const details = item === 'normal' ? content.normalDetails : content.priorityDetails;
+                  const perk = item === 'priority' ? content.priorityPerk.trim() : '';
                   return (
                     <button
                       key={item}
                       type="button"
+                      role="radio"
+                      aria-checked={selected}
                       onClick={() => setTier(item)}
-                      className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition-all ${selected ? 'border-[#f05b8a] bg-[#b81d4f]/22 shadow-[0_10px_25px_rgba(184,29,79,0.2)]' : 'border-white/[0.1] bg-white/[0.035] hover:border-white/20'}`}
+                      className={`flex w-full items-start justify-between gap-3 rounded-2xl border px-4 py-4 text-left transition-all ${selected ? 'border-[#f05b8a] bg-[#b81d4f]/22 shadow-[0_10px_25px_rgba(184,29,79,0.2)]' : 'border-white/[0.1] bg-white/[0.035] hover:border-white/20'}`}
                     >
-                      <span className="flex items-center gap-3">
-                        <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-[#ff83a8] bg-[#d92662]' : 'border-white/25'}`}>
+                      <span className="flex min-w-0 items-start gap-3">
+                        <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-[#ff83a8] bg-[#d92662]' : 'border-white/25'}`}>
                           {selected && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                         </span>
-                        <span>
-                          <span className="block text-sm font-semibold text-white">{tierLabel(item, content)}</span>
-                          <span className="mt-0.5 block text-xs text-white/40">{item === 'normal' ? 'Accès essentiel' : 'Priorité de traitement'}</span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="text-sm font-semibold text-white">{tierLabel(item, content)}</span>
+                          {details.trim() && <span className="mt-1 whitespace-pre-line text-pretty text-xs leading-5 text-white/55">{details}</span>}
+                          {perk && (
+                            <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#ff7ca5]/30 bg-[#ff7ca5]/10 px-2.5 py-1 text-[11px] font-semibold text-[#ff7ca5]">
+                              <Gift className="h-3 w-3" aria-hidden="true" /> {perk}
+                            </span>
+                          )}
                         </span>
                       </span>
-                      <span className="text-right text-base font-semibold text-[#ff8eaf]">{formatXaf(amount)}<span className="ml-1 text-xs font-medium text-white/50">XAF</span></span>
+                      <span className="shrink-0 text-right text-base font-semibold text-[#ff8eaf]">{formatXaf(amount)}<span className="ml-1 text-xs font-medium text-white/50">FCFA</span></span>
                     </button>
                   );
                 })}
@@ -272,11 +282,11 @@ function App() {
 
             <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-white/45">
               <span>Frais de traitement</span>
-              <span className="font-medium text-white/75">{feeXaf ? `${formatXaf(feeXaf)} XAF` : 'Inclus'}</span>
+              <span className="font-medium text-white/75">{feeXaf ? `${formatXaf(feeXaf)} FCFA` : 'Inclus'}</span>
             </div>
             <div className="mt-2 flex items-center justify-between text-sm font-semibold text-white/90">
               <span>Total estimé</span>
-              <span className="text-[#ff8eaf]">{formatXaf(totalXaf)} XAF</span>
+              <span className="text-[#ff8eaf]">{formatXaf(totalXaf)} FCFA</span>
             </div>
 
             <div className="mt-7 space-y-5">
