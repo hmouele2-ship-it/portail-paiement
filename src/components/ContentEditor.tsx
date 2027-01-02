@@ -12,11 +12,23 @@ type FieldDefinition = {
   key: keyof ContentConfig;
   label: string;
   placeholder: string;
+  rows?: number;
+  hint?: string;
 };
 
 const fields: FieldDefinition[] = [
+  { key: 'eyebrow', label: 'Sur-titre', placeholder: 'Petit texte en majuscules au-dessus du titre', rows: 1 },
   { key: 'title', label: 'Titre du groupe', placeholder: 'Le titre affiché en haut de la pancarte' },
-  { key: 'description', label: 'Description du groupe', placeholder: 'Explique librement ce qui se passe dans le groupe' },
+  { key: 'emojis', label: 'Ligne d’emojis', placeholder: 'Emojis sous le titre (vide = masqué)', rows: 1 },
+  { key: 'description', label: 'Sous-titre', placeholder: 'Phrase courte sous les emojis', rows: 3 },
+  { key: 'badge', label: 'Badge compteur', placeholder: 'Texte de la pastille (vide = masqué)', rows: 1 },
+  {
+    key: 'benefits',
+    label: 'Liste des avantages',
+    placeholder: 'Une ligne par avantage',
+    rows: 6,
+    hint: 'Retours à la ligne conservés. [[texte]] = magenta, {{texte}} = violet.',
+  },
   { key: 'normalLabel', label: 'Libellé du palier normal', placeholder: 'Nom du premier palier' },
   { key: 'priorityLabel', label: 'Libellé du palier prioritaire', placeholder: 'Nom du second palier' },
   { key: 'waitingTitle', label: 'Titre pendant l’attente', placeholder: 'Message affiché pendant la vérification' },
@@ -80,9 +92,10 @@ function ContentEditor({ content, onChange, onClose }: ContentEditorProps) {
                 value={content[field.key]}
                 onChange={(event) => onChange(field.key, event.target.value)}
                 placeholder={field.placeholder}
-                rows={field.key === 'description' || field.key.endsWith('Description') ? 3 : 2}
+                rows={field.rows ?? (field.key.endsWith('Description') ? 3 : 2)}
                 className="w-full resize-y rounded-2xl border border-white/[0.1] bg-black/20 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-[#d92662]/70"
               />
+              {field.hint && <span className="mt-1.5 block text-[11px] leading-5 text-white/40">{field.hint}</span>}
             </label>
           ))}
         </div>
