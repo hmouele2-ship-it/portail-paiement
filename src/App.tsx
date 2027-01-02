@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import BackgroundVideo from '@/components/BackgroundVideo';
 import ContentEditor from '@/components/ContentEditor';
+import HighlightedText from '@/components/HighlightedText';
 import {
   CONTENT_STORAGE_KEY,
   loadContent,
@@ -215,11 +216,27 @@ function App() {
         <section className="relative z-10 mt-4 flex-1 overflow-hidden rounded-3xl border border-white/10 bg-[#0B090C]/65 shadow-[0_24px_90px_rgba(0,0,0,0.38)] backdrop-blur-md">
           <div className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#f05b8a] to-transparent" />
           <div className="p-5 pb-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d92662]/25 bg-[#d92662]/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ff9bb9]">
-              <Zap className="h-3.5 w-3.5" /> Invitation sur validation
+            <div className="flex flex-col items-center text-center">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#ff9bb9]">
+                <Zap className="h-3 w-3" /> {content.eyebrow}
+              </p>
+              <h1 className="mt-3 text-balance text-[1.75rem] font-bold leading-tight tracking-tight text-white">{content.title}</h1>
+              {content.emojis.trim() && <p className="mt-2 text-xl tracking-[0.3em]" aria-hidden="true">{content.emojis}</p>}
+              <p className="mt-2 max-w-[300px] text-pretty whitespace-pre-line text-sm leading-6 text-white/55">{content.description}</p>
+              {content.badge.trim() && (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#c084fc]/30 bg-[#c084fc]/10 px-3.5 py-1.5 text-xs font-semibold text-white/90">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#d92662]" aria-hidden="true" />
+                  {content.badge}
+                </p>
+              )}
             </div>
-            <h1 className="mt-6 text-[2.55rem] font-semibold leading-[1.04] tracking-[-0.055em] text-white">{content.title}</h1>
-            <p className="mt-4 whitespace-pre-wrap text-base leading-7 text-white/62">{content.description}</p>
+
+            {content.benefits.trim() && (
+              <HighlightedText
+                text={content.benefits}
+                className="mt-6 rounded-2xl border border-white/[0.08] bg-black/25 px-4 py-4 text-[15px] leading-relaxed text-white"
+              />
+            )}
 
             <div className="mt-7">
               <div className="mb-3 flex items-center justify-between">

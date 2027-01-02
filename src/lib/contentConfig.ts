@@ -1,6 +1,10 @@
 export type ContentConfig = {
+  eyebrow: string;
   title: string;
+  emojis: string;
   description: string;
+  badge: string;
+  benefits: string;
   normalLabel: string;
   priorityLabel: string;
   waitingTitle: string;
@@ -16,8 +20,13 @@ export type ContentConfig = {
 export const CONTENT_STORAGE_KEY = 'private-group-content-v1';
 
 export const defaultContent: ContentConfig = {
+  eyebrow: 'Invitation sur validation',
   title: 'Accès Groupe Privé',
-  description: 'Un espace privé pour des échanges utiles, simples et réservés à ses membres.',
+  emojis: '✨ 🔒 💬',
+  description: 'Un espace privé, simple et réservé à ses membres.',
+  badge: '860+ membres disponibles · Gabon',
+  benefits:
+    'Accès [[immédiat]] après confirmation du paiement.\nÉchanges {{privés}} et discrets entre membres.\n\nInvitation [[personnelle]], valable une seule fois.',
   normalLabel: 'Accès normal',
   priorityLabel: 'Accès prioritaire',
   waitingTitle: 'Vérifie ton téléphone',
