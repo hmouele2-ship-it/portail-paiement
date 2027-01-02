@@ -51,7 +51,7 @@ export function paymentConfig(): {
   mockMode: boolean;
   card3dsEnabled: boolean;
 } {
-  const legacyAmountXaf = integerEnv('PAYMENT_AMOUNT_XAF', 1500);
+  const legacyAmountXaf = integerEnv('PAYMENT_AMOUNT_XAF', 2000);
   const normalAmountXaf = Math.max(1, integerEnv('PAYMENT_NORMAL_AMOUNT_XAF', legacyAmountXaf));
   return {
     amountXaf: normalAmountXaf,

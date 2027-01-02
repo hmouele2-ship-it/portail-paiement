@@ -13,7 +13,7 @@ function HighlightedText({ text, className = '' }: HighlightedTextProps) {
           return <span key={index} className="font-semibold text-[#d92662]">{part.slice(2, -2)}</span>;
         }
         if (part.startsWith('{{') && part.endsWith('}}')) {
-          return <span key={index} className="font-semibold text-[#c084fc]">{part.slice(2, -2)}</span>;
+          return <span key={index} className="font-semibold text-[#ff7ca5]">{part.slice(2, -2)}</span>;
         }
         return part;
       })}

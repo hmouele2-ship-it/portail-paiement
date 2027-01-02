@@ -6,7 +6,10 @@ export type ContentConfig = {
   badge: string;
   benefits: string;
   normalLabel: string;
+  normalDetails: string;
   priorityLabel: string;
+  priorityDetails: string;
+  priorityPerk: string;
   waitingTitle: string;
   waitingDescription: string;
   confirmationTitle: string;
@@ -17,18 +20,25 @@ export type ContentConfig = {
   retryButton: string;
 };
 
-export const CONTENT_STORAGE_KEY = 'private-group-content-v1';
+export const CONTENT_STORAGE_KEY = 'private-group-content-v2';
 
 export const defaultContent: ContentConfig = {
-  eyebrow: 'Invitation sur validation',
+  eyebrow: 'Accès privé',
   title: 'Accès Groupe Privé',
   emojis: '✨ 🔒 💬',
   description: 'Un espace privé, simple et réservé à ses membres.',
-  badge: '860+ membres disponibles · Gabon',
-  benefits:
-    'Accès [[immédiat]] après confirmation du paiement.\nÉchanges {{privés}} et discrets entre membres.\n\nInvitation [[personnelle]], valable une seule fois.',
-  normalLabel: 'Accès normal',
-  priorityLabel: 'Accès prioritaire',
+  badge: '860+ disponibles · Gabon',
+  benefits: [
+    'Accès [[immédiat]] après confirmation du paiement.',
+    'Contenus {{réservés aux membres}}.',
+    'Échanges [[privés]] et discrets.',
+    'Invitation {{personnelle}}, valable une seule fois.',
+  ].join('\n'),
+  normalLabel: 'Accès membre',
+  normalDetails: 'Accès au site et aux contenus réservés aux membres.',
+  priorityLabel: 'Accès complet',
+  priorityDetails: 'Tout l’accès membre, plus le catalogue complet.',
+  priorityPerk: 'Bonus de bienvenue inclus',
   waitingTitle: 'Vérifie ton téléphone',
   waitingDescription: 'Une demande de paiement a été envoyée. Confirme-la sur ton téléphone pour continuer.',
   confirmationTitle: 'Paiement confirmé !',
